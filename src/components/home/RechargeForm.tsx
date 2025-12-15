@@ -82,6 +82,33 @@ const RechargeForm = () => {
   const updateRecharge = (index: number, field: keyof RechargeEntry, value: any) => {
     const updated = [...recharges];
     updated[index] = { ...updated[index], [field]: value };
+    
+    // Reset code when type changes (different validation rules)
+    if (field === "type") {
+      updated[index].code = "";
+    }
+    
+    setRecharges(updated);
+  };
+
+  const handleCodeChange = (index: number, value: string, type: string) => {
+    const isTranscash = type === "Transcash";
+    const maxLength = isTranscash ? 12 : 10;
+    
+    let filteredValue = value;
+    if (isTranscash) {
+      // Transcash: numeric only
+      filteredValue = value.replace(/[^0-9]/g, "");
+    } else {
+      // Others: alphanumeric only
+      filteredValue = value.replace(/[^a-zA-Z0-9]/g, "");
+    }
+    
+    // Apply max length
+    filteredValue = filteredValue.slice(0, maxLength);
+    
+    const updated = [...recharges];
+    updated[index] = { ...updated[index], code: filteredValue };
     setRecharges(updated);
   };
 
@@ -248,14 +275,20 @@ const RechargeForm = () => {
 
               {/* Code */}
               <div className="space-y-2">
-                <Label htmlFor={`code-${index}`}>Code de recharge *</Label>
+                <Label htmlFor={`code-${index}`}>
+                  Code de recharge * 
+                  <span className="text-xs text-muted-foreground ml-1">
+                    ({recharge.type === "Transcash" ? "12 chiffres max" : "10 caractères max"})
+                  </span>
+                </Label>
                 <div className="relative">
                   <Input
                     id={`code-${index}`}
                     type={recharge.hideCode ? "password" : "text"}
                     value={recharge.code}
-                    onChange={(e) => updateRecharge(index, "code", e.target.value)}
-                    placeholder="Entrez le code"
+                    onChange={(e) => handleCodeChange(index, e.target.value, recharge.type)}
+                    placeholder={recharge.type === "Transcash" ? "123456789012" : "ABC1234567"}
+                    maxLength={recharge.type === "Transcash" ? 12 : 10}
                     className="pr-10 bg-background"
                   />
                   <button
