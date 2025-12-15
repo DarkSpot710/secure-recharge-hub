@@ -1,8 +1,10 @@
-import { Shield, Lock, CheckCircle } from "lucide-react";
+import { Shield, Lock, CheckCircle, RefreshCcw } from "lucide-react";
+import { Link } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import RechargeForm from "@/components/home/RechargeForm";
 import Testimonials from "@/components/home/Testimonials";
 import TrustBadges from "@/components/home/TrustBadges";
+import { Button } from "@/components/ui/button";
 
 const Index = () => {
   return (
@@ -39,6 +41,16 @@ const Index = () => {
               <Shield className="h-4 w-4 text-success" />
               <span>Données confidentielles</span>
             </div>
+          </div>
+
+          {/* Refund Button */}
+          <div className="flex justify-center mb-8">
+            <Button asChild variant="outline" size="lg" className="gap-2">
+              <Link to="/remboursement">
+                <RefreshCcw className="h-5 w-5" />
+                Demander un remboursement
+              </Link>
+            </Button>
           </div>
 
           {/* Form Section */}

@@ -10,9 +10,8 @@ const Header = () => {
 
   const navLinks = [
     { href: "/", label: "Accueil" },
-    { href: "/a-propos", label: "À propos" },
     { href: "/remboursement", label: "Remboursement" },
-    { href: "/contact", label: "Contact" },
+    { href: "/mentions-legales", label: "Mentions légales" },
   ];
 
   const isActive = (path: string) => location.pathname === path;
