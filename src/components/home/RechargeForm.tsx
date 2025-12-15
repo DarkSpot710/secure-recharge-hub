@@ -56,6 +56,8 @@ const RechargeForm = () => {
   ]);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -84,7 +86,7 @@ const RechargeForm = () => {
   };
 
   const isFormValid = () => {
-    return recharges.every((r) => r.type && r.value && r.code && r.date);
+    return recharges.every((r) => r.type && r.value && r.code && r.date) && contactEmail && phone;
   };
 
   const handleAuthenticate = () => {
@@ -130,6 +132,35 @@ const RechargeForm = () => {
 
   return (
     <div className="w-full max-w-3xl mx-auto">
+      {/* Contact Info */}
+      <div className="bg-card shadow-card rounded-xl p-6 mb-6 animate-fade-in">
+        <h3 className="font-semibold text-foreground mb-4">Vos coordonnées</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="contact-email">Adresse e-mail *</Label>
+            <Input
+              id="contact-email"
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder="votre@email.com"
+              className="bg-background"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="contact-phone">Numéro de téléphone *</Label>
+            <Input
+              id="contact-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="06 12 34 56 78"
+              className="bg-background"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Count Selector */}
       <div className="bg-card shadow-card rounded-xl p-6 mb-6 animate-fade-in">
         <div className="flex items-center justify-between">
