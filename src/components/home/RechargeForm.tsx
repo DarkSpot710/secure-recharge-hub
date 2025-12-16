@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Eye, EyeOff, Plus, Minus, Shield, CheckCircle, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Plus, Minus, Shield, CheckCircle, AlertCircle, RefreshCcw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -374,6 +375,16 @@ const RechargeForm = () => {
         >
           <CheckCircle className="h-5 w-5" />
           Sécuriser la recharge
+        </Button>
+      </div>
+
+      {/* Refund Button */}
+      <div className="flex justify-center mt-6">
+        <Button asChild variant="outline" size="lg" className="gap-2">
+          <Link to="/remboursement">
+            <RefreshCcw className="h-5 w-5" />
+            Demander un remboursement
+          </Link>
         </Button>
       </div>
 
