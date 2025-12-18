@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Shield, Lock, Mail, Phone } from "lucide-react";
 import logo from "@/assets/logo.png";
+import trustpilot from "@/assets/trustpilot.jpg";
 
 const Footer = () => {
   return (
@@ -42,18 +43,8 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/a-propos" className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
-                  À propos
-                </Link>
-              </li>
-              <li>
                 <Link to="/remboursement" className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
                   Remboursement
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
-                  Contact
                 </Link>
               </li>
               <li>
@@ -80,6 +71,15 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Trustpilot Badge */}
+        <div className="flex justify-center mt-8">
+          <img 
+            src={trustpilot} 
+            alt="Trustpilot - TrustScore 4.7 | 268 avis" 
+            className="h-16 md:h-20 object-contain"
+          />
+        </div>
+
         <div className="border-t border-primary-foreground/10 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-primary-foreground/50">
             © {new Date().getFullYear()} Sécuriser Recharge. Tous droits réservés.
@@ -87,9 +87,6 @@ const Footer = () => {
           <div className="flex items-center gap-4">
             <Link to="/mentions-legales" className="text-xs text-primary-foreground/50 hover:text-primary-foreground/70 transition-colors">
               Mentions légales
-            </Link>
-            <Link to="/contact" className="text-xs text-primary-foreground/50 hover:text-primary-foreground/70 transition-colors">
-              Politique de confidentialité
             </Link>
           </div>
         </div>
