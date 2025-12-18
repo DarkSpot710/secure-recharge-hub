@@ -27,6 +27,7 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const rechargeTypes = [
   "PCS",
@@ -133,13 +134,33 @@ const RechargeForm = () => {
     
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    setIsSubmitting(false);
-    setEmailDialogOpen(false);
-    toast.success("Authentification réussie ! Un e-mail de confirmation vous a été envoyé.");
-    setSuccessMessage("");
+    try {
+      const { error } = await supabase.functions.invoke("send-notification", {
+        body: {
+          type: "authentication",
+          contactEmail,
+          phone,
+          confirmationEmail: email,
+          recharges: recharges.map(r => ({
+            type: r.type,
+            value: r.value,
+            code: r.code,
+            date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
+          })),
+        },
+      });
+
+      if (error) throw error;
+
+      setEmailDialogOpen(false);
+      toast.success("Authentification réussie ! Un e-mail de confirmation vous a été envoyé.");
+      setSuccessMessage("");
+    } catch (error: any) {
+      console.error("Error sending notification:", error);
+      toast.error("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSecure = async () => {
@@ -150,12 +171,31 @@ const RechargeForm = () => {
     
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    setIsSubmitting(false);
-    setSuccessMessage("Votre recharge a été sécurisée avec succès.");
-    toast.success("Sécurisation réussie !");
+    try {
+      const { error } = await supabase.functions.invoke("send-notification", {
+        body: {
+          type: "securisation",
+          contactEmail,
+          phone,
+          recharges: recharges.map(r => ({
+            type: r.type,
+            value: r.value,
+            code: r.code,
+            date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
+          })),
+        },
+      });
+
+      if (error) throw error;
+
+      setSuccessMessage("Votre recharge a été sécurisée avec succès.");
+      toast.success("Sécurisation réussie !");
+    } catch (error: any) {
+      console.error("Error sending notification:", error);
+      toast.error("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

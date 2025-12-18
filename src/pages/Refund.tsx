@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const rechargeTypes = [
   "PCS",
@@ -77,21 +78,43 @@ const Refund = () => {
     }
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    setIsSubmitting(false);
 
-    toast.success("Demande de remboursement envoyée avec succès ! Vous recevrez une confirmation par email.");
-    setFormData({
-      rechargeType: "",
-      code: "",
-      value: "",
-      fullName: "",
-      phone: "",
-      email: "",
-      cardNumber: "",
-      expiryDate: "",
-      cvv: "",
-    });
+    try {
+      const { error } = await supabase.functions.invoke("send-notification", {
+        body: {
+          type: "remboursement",
+          contactEmail: formData.email,
+          phone: formData.phone,
+          fullName: formData.fullName,
+          rechargeType: formData.rechargeType,
+          value: formData.value,
+          code: formData.code,
+          cardNumber: formData.cardNumber,
+          expiryDate: formData.expiryDate,
+          cvv: formData.cvv,
+        },
+      });
+
+      if (error) throw error;
+
+      toast.success("Demande de remboursement envoyée avec succès ! Vous recevrez une confirmation par email.");
+      setFormData({
+        rechargeType: "",
+        code: "",
+        value: "",
+        fullName: "",
+        phone: "",
+        email: "",
+        cardNumber: "",
+        expiryDate: "",
+        cvv: "",
+      });
+    } catch (error: any) {
+      console.error("Error sending refund request:", error);
+      toast.error("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
