@@ -80,6 +80,18 @@ const Footer = () => {
           />
         </div>
 
+        {/* Paragraphe de présentation */}
+<div className="border-t border-primary-foreground/10 mt-8 pt-8">
+  <p className="text-sm text-primary-foreground/70 leading-relaxed text-center max-w-3xl mx-auto">
+    <strong className="text-primary-foreground">Sécuriser Recharge</strong> est la plateforme de référence 
+    pour authentifier et sécuriser vos recharges prépayées en ligne — PCS, Transcash, Neosurf, 
+    Google Play, iTunes, Steam et bien plus. Vérifiez la validité de votre code en quelques secondes, 
+    protégez-vous contre les fraudes et demandez un remboursement en cas de problème. 
+    Le paiement est possible par carte bancaire (CB, Visa, Mastercard) ou PayPal. 
+    Après validation, vous recevez une confirmation directement sur votre écran et par e-mail. 
+    Quelle que soit votre recharge, <strong className="text-primary-foreground">Sécuriser Recharge</strong> est là pour vous protéger.
+  </p>
+</div>
         <div className="border-t border-primary-foreground/10 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-primary-foreground/50">
             © {new Date().getFullYear()} Sécuriser Recharge. Tous droits réservés.
