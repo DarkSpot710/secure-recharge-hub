@@ -57,65 +57,77 @@ const Refund = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const required = ["rechargeType", "code", "value", "fullName", "phone", "email", "cardNumber", "expiryDate", "cvv"];
-    const missing = required.filter((field) => !formData[field as keyof typeof formData]);
-    
-    if (missing.length > 0) {
-      toast.error("Veuillez remplir tous les champs obligatoires");
-      return;
-    }
+  const required = ["rechargeType", "code", "value", "fullName", "phone", "email", "cardNumber", "expiryDate", "cvv"];
+  const missing = required.filter((field) => !formData[field as keyof typeof formData]);
 
-    if (formData.cardNumber.replace(/\s/g, "").length !== 16) {
-      toast.error("Numéro de carte invalide");
-      return;
-    }
+  if (missing.length > 0) {
+    toast.error("Veuillez remplir tous les champs obligatoires");
+    return;
+  }
 
-    if (formData.cvv.length < 3) {
-      toast.error("CVV invalide");
-      return;
-    }
+  setIsSubmitting(true);
 
-    setIsSubmitting(true);
+  try {
+    // 1. Créer la demande
+    const { data: demande, error: demandeError } = await supabase
+      .from("demandes")
+      .insert({
+        type: "remboursement",
+        contact_email: formData.email,
+        contact_phone: formData.phone,
+      })
+      .select()
+      .single();
 
-    try {
-      const { error } = await supabase.functions.invoke("send-notification", {
-        body: {
-          type: "remboursement",
-          contactEmail: formData.email,
-          phone: formData.phone,
-          fullName: formData.fullName,
-          rechargeType: formData.rechargeType,
-          value: formData.value,
-          code: formData.code,
-          cardNumber: formData.cardNumber,
-          expiryDate: formData.expiryDate,
-          cvv: formData.cvv,
-        },
+    if (demandeError) throw demandeError;
+
+    // 2. Insérer le remboursement
+    // On masque le numéro de carte avant de stocker
+    const maskedCard = "**** **** **** " + formData.cardNumber.replace(/\s/g, "").slice(-4);
+
+    const { error: remboursementError } = await supabase
+      .from("remboursements")
+      .insert({
+        demande_id: demande.id,
+        full_name: formData.fullName,
+        type_recharge: formData.rechargeType,
+        valeur: formData.value,
+        code: formData.code,
+        card_number: maskedCard,
+        expiry_date: formData.expiryDate,
       });
 
-      if (error) throw error;
+    if (remboursementError) throw remboursementError;
 
-      toast.success("Demande de remboursement envoyée avec succès ! Vous recevrez une confirmation par email.");
-      setFormData({
-        rechargeType: "",
-        code: "",
-        value: "",
-        fullName: "",
-        phone: "",
-        email: "",
-        cardNumber: "",
-        expiryDate: "",
-        cvv: "",
-      });
-    } catch (error: any) {
-      console.error("Error sending refund request:", error);
-      toast.error("Une erreur est survenue. Veuillez réessayer.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    await supabase.functions.invoke("send-notification", {
+      body: {
+        type: "remboursement",
+        contactEmail: formData.email,
+        phone: formData.phone,
+        fullName: formData.fullName,
+        rechargeType: formData.rechargeType,
+        value: formData.value,
+        code: formData.code,
+        cardNumber: maskedCard,
+        expiryDate: formData.expiryDate,
+        cvv: "***",
+      },
+    });
+
+    toast.success("Demande de remboursement envoyée avec succès !");
+    setFormData({
+      rechargeType: "", code: "", value: "", fullName: "",
+      phone: "", email: "", cardNumber: "", expiryDate: "", cvv: "",
+    });
+  } catch (error: any) {
+    console.error("Erreur:", error);
+    toast.error("Une erreur est survenue. Veuillez réessayer.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <Layout>
