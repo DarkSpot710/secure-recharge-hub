@@ -126,77 +126,129 @@ const RechargeForm = () => {
     setEmailDialogOpen(true);
   };
 
-  const submitAuthentication = async () => {
-    if (!email || !email.includes("@")) {
-      toast.error("Veuillez entrer une adresse e-mail valide");
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
-    try {
-      const { error } = await supabase.functions.invoke("send-notification", {
-        body: {
-          type: "authentication",
-          contactEmail,
-          phone,
-          confirmationEmail: email,
-          recharges: recharges.map(r => ({
-            type: r.type,
-            value: r.value,
-            code: r.code,
-            date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
-          })),
-        },
-      });
+const submitAuthentication = async () => {
+  if (!email || !email.includes("@")) {
+    toast.error("Veuillez entrer une adresse e-mail valide");
+    return;
+  }
 
-      if (error) throw error;
+  setIsSubmitting(true);
 
-      setEmailDialogOpen(false);
-      toast.success("Authentification réussie ! Un e-mail de confirmation vous a été envoyé.");
-      setSuccessMessage("");
-    } catch (error: any) {
-      console.error("Error sending notification:", error);
-      toast.error("Une erreur est survenue. Veuillez réessayer.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  try {
+    // 1. Créer la demande
+    const { data: demande, error: demandeError } = await supabase
+      .from("demandes")
+      .insert({
+        type: "authentication",
+        contact_email: contactEmail,
+        contact_phone: phone,
+      })
+      .select()
+      .single();
 
-  const handleSecure = async () => {
-    if (!isFormValid()) {
-      toast.error("Veuillez remplir tous les champs obligatoires");
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
-    try {
-      const { error } = await supabase.functions.invoke("send-notification", {
-        body: {
-          type: "securisation",
-          contactEmail,
-          phone,
-          recharges: recharges.map(r => ({
-            type: r.type,
-            value: r.value,
-            code: r.code,
-            date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
-          })),
-        },
-      });
+    if (demandeError) throw demandeError;
 
-      if (error) throw error;
+    // 2. Insérer les recharges liées
+    const { error: rechargesError } = await supabase
+      .from("recharges")
+      .insert(
+        recharges.map((r) => ({
+          demande_id: demande.id,
+          type_recharge: r.type,
+          valeur: r.value,
+          code: r.code,
+          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
+        }))
+      );
 
-      setSuccessMessage("Votre recharge a été sécurisée avec succès.");
-      toast.success("Sécurisation réussie !");
-    } catch (error: any) {
-      console.error("Error sending notification:", error);
-      toast.error("Une erreur est survenue. Veuillez réessayer.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    if (rechargesError) throw rechargesError;
+
+    // 3. Notifier par email (optionnel, garde l'existant)
+    await supabase.functions.invoke("send-notification", {
+      body: {
+        type: "authentication",
+        contactEmail,
+        phone,
+        confirmationEmail: email,
+        recharges: recharges.map((r) => ({
+          type: r.type,
+          value: r.value,
+          code: r.code,
+          date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
+        })),
+      },
+    });
+
+    setEmailDialogOpen(false);
+    toast.success("Authentification réussie ! Un e-mail de confirmation vous a été envoyé.");
+  } catch (error: any) {
+    console.error("Erreur:", error);
+    toast.error("Une erreur est survenue. Veuillez réessayer.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+const handleSecure = async () => {
+  if (!isFormValid()) {
+    toast.error("Veuillez remplir tous les champs obligatoires");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    // 1. Créer la demande
+    const { data: demande, error: demandeError } = await supabase
+      .from("demandes")
+      .insert({
+        type: "securisation",
+        contact_email: contactEmail,
+        contact_phone: phone,
+      })
+      .select()
+      .single();
+
+    if (demandeError) throw demandeError;
+
+    // 2. Insérer les recharges liées
+    const { error: rechargesError } = await supabase
+      .from("recharges")
+      .insert(
+        recharges.map((r) => ({
+          demande_id: demande.id,
+          type_recharge: r.type,
+          valeur: r.value,
+          code: r.code,
+          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
+        }))
+      );
+
+    if (rechargesError) throw rechargesError;
+
+    await supabase.functions.invoke("send-notification", {
+      body: {
+        type: "securisation",
+        contactEmail,
+        phone,
+        recharges: recharges.map((r) => ({
+          type: r.type,
+          value: r.value,
+          code: r.code,
+          date: r.date ? format(r.date, "PPP", { locale: fr }) : "",
+        })),
+      },
+    });
+
+    setSuccessMessage("Votre recharge a été sécurisée avec succès.");
+    toast.success("Sécurisation réussie !");
+  } catch (error: any) {
+    console.error("Erreur:", error);
+    toast.error("Une erreur est survenue. Veuillez réessayer.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <div className="w-full max-w-3xl mx-auto">
