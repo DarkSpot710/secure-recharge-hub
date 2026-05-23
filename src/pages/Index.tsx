@@ -4,6 +4,7 @@ import RechargeForm from "@/components/home/RechargeForm";
 import Testimonials from "@/components/home/Testimonials";
 import TrustBadges from "@/components/home/TrustBadges";
 import PartnersBanner from "@/components/home/PartnersBanner";
+import ImageCarousel from "@/components/home/ImageCarousel";
 
 const Index = () => {
   return (
