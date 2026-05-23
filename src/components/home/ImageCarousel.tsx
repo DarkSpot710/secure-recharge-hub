@@ -36,7 +36,7 @@ const ImageCarousel = () => {
       onMouseLeave={() => setPaused(false)}
     >
       {/* Slides */}
-      <div className="relative w-full" style={{ aspectRatio: slides[current].src === img2 ? "16/4" : "3/4" }}>
+     <div className="relative w-full" style={{ height: "520px" }}>
         {slides.map((slide, i) => (
           <img
             key={i}
