@@ -15,7 +15,7 @@ const Index = () => {
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 rounded-full text-accent text-sm font-medium mb-6 animate-fade-in">
               <Shield className="h-4 w-4" />
-              Plateforme officielle de sécurisation
+              Plateforme officielle de Recharge.fr
             </div>
             <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-navy mb-6 animate-slide-up">
               Sécurisez vos{" "}
