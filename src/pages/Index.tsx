@@ -21,11 +21,8 @@ const Index = () => {
               Sécurisez vos{" "}
               <span className="text-gradient">recharges prépayées</span>
             </h1>
-            import ImageCarousel from "@/components/home/ImageCarousel";
-
-// ...
-
-<ImageCarousel />
+            
+        <ImageCarousel />
           </div>
 
           {/* Trust Indicators */}
