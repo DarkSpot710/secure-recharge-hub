@@ -1,65 +1,81 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Remplace ces imports par tes propres images
-import img1 from "@/assets/carousel/image1.jpg";
 import img2 from "@/assets/carousel/image2.jpg";
 import img3 from "@/assets/carousel/image3.jpg";
+import img4 from "@/assets/carousel/image4.jpg";
+import img1 from "@/assets/carousel/image1.jpg";
 
-const images = [img1, img2, img3];
+const slides = [
+  { src: img2, alt: "Comment ça marche ?" },
+  { src: img3, alt: "Sécurisez votre recharge" },
+  { src: img4, alt: "Demandez votre remboursement" },
+  { src: img1, alt: "Recevez votre remboursement" },
+];
 
 const ImageCarousel = () => {
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  // Défilement automatique toutes les 4 secondes
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % images.length);
-    }, 4000);
-    return () => clearInterval(timer);
+  const next = useCallback(() => {
+    setCurrent((c) => (c + 1) % slides.length);
   }, []);
 
-  const prev = () => setCurrent((c) => (c - 1 + images.length) % images.length);
-  const next = () => setCurrent((c) => (c + 1) % images.length);
+  const prev = () => setCurrent((c) => (c - 1 + slides.length) % slides.length);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(next, 4000);
+    return () => clearInterval(timer);
+  }, [paused, next]);
 
   return (
-    <div className="relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-lg mb-12">
-      {/* Images */}
-      <div className="relative h-64 md:h-80">
-        {images.map((src, i) => (
+    <div
+      className="relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-xl mb-12 animate-fade-in"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Slides */}
+      <div className="relative w-full" style={{ aspectRatio: slides[current].src === img2 ? "16/4" : "3/4" }}>
+        {slides.map((slide, i) => (
           <img
             key={i}
-            src={src}
-            alt={`Slide ${i + 1}`}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-              i === current ? "opacity-100" : "opacity-0"
+            src={slide.src}
+            alt={slide.alt}
+            className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 bg-white ${
+              i === current ? "opacity-100 z-10" : "opacity-0 z-0"
             }`}
           />
         ))}
       </div>
 
-      {/* Boutons navigation */}
+      {/* Bouton gauche */}
       <button
         onClick={prev}
-        className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-black/30 hover:bg-black/55 text-white rounded-full p-2 transition-colors"
+        aria-label="Image précédente"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
+
+      {/* Bouton droit */}
       <button
         onClick={next}
-        className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-black/30 hover:bg-black/55 text-white rounded-full p-2 transition-colors"
+        aria-label="Image suivante"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      {/* Indicateurs dots */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-        {images.map((_, i) => (
+      {/* Dots */}
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+        {slides.map((_, i) => (
           <button
             key={i}
             onClick={() => setCurrent(i)}
-            className={`w-2 h-2 rounded-full transition-all ${
-              i === current ? "bg-white w-4" : "bg-white/50"
+            aria-label={`Aller au slide ${i + 1}`}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              i === current ? "w-6 bg-white" : "w-2 bg-white/50"
             }`}
           />
         ))}
