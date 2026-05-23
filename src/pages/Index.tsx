@@ -20,10 +20,11 @@ const Index = () => {
               Sécurisez vos{" "}
               <span className="text-gradient">recharges prépayées</span>
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed animate-slide-up" style={{ animationDelay: "100ms" }}>
-              Protégez-vous contre les fraudes en authentifiant et sécurisant vos codes de recharge 
-              PCS, Transcash, Neosurf, Google Play, iTunes, Steam et plus encore.
-            </p>
+            import ImageCarousel from "@/components/home/ImageCarousel";
+
+// ...
+
+<ImageCarousel />
           </div>
 
           {/* Trust Indicators */}
