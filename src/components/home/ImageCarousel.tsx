@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import img1 from "@/assets/carousel/image1.jpg";
 import img2 from "@/assets/carousel/image2.jpg";
 import img3 from "@/assets/carousel/image3.jpg";
 import img4 from "@/assets/carousel/image4.jpg";
-import img1 from "@/assets/carousel/image1.jpg";
 
 const slides = [
   { src: img2, alt: "Comment ça marche ?" },
