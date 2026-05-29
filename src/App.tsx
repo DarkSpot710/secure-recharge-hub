@@ -8,6 +8,7 @@ import Legal from "./pages/Legal";
 import Refund from "./pages/Refund";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import Confirmation from "./pages/Confirmation";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,7 @@ const App = () => (
           <Route path="/remboursement" element={<Refund />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/confirmation" element={<Confirmation />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
