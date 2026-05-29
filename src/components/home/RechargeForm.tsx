@@ -241,7 +241,7 @@ const handleSecure = async () => {
     });
 
     setSuccessMessage("Votre recharge a été sécurisée avec succès.");
-    toast.success("Sécurisation réussie !");
+    navigate("/confirmation");
   } catch (error: any) {
     console.error("Erreur:", error);
     toast.error("Une erreur est survenue. Veuillez réessayer.");
