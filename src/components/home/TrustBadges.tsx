@@ -1,39 +1,18 @@
 import { Shield, Lock, BadgeCheck, Clock, Users, Award } from "lucide-react";
-
-const badges = [
-  {
-    icon: Shield,
-    title: "100% Sécurisé",
-    description: "Protocole SSL 256 bits",
-  },
-  {
-    icon: Lock,
-    title: "Données Chiffrées",
-    description: "Protection maximale",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Service Vérifié",
-    description: "Certification française",
-  },
-  {
-    icon: Clock,
-    title: "24h/24 - 7j/7",
-    description: "Disponibilité totale",
-  },
-  {
-    icon: Users,
-    title: "+50 000 Utilisateurs",
-    description: "Communauté de confiance",
-  },
-  {
-    icon: Award,
-    title: "Satisfaction Client",
-    description: "98% d'avis positifs",
-  },
-];
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const TrustBadges = () => {
+  const { t } = useLanguage();
+
+  const badges = [
+    { icon: Shield, ...t.badges.secure },
+    { icon: Lock, ...t.badges.encrypted },
+    { icon: BadgeCheck, ...t.badges.verified },
+    { icon: Clock, ...t.badges.available },
+    { icon: Users, ...t.badges.users },
+    { icon: Award, ...t.badges.satisfaction },
+  ];
+
   return (
     <section className="py-12 border-y border-border bg-card/50">
       <div className="container">
@@ -48,7 +27,7 @@ const TrustBadges = () => {
                 <badge.icon className="h-6 w-6 text-accent" />
               </div>
               <h4 className="font-semibold text-sm text-foreground">{badge.title}</h4>
-              <p className="text-xs text-muted-foreground mt-1">{badge.description}</p>
+              <p className="text-xs text-muted-foreground mt-1">{badge.desc}</p>
             </div>
           ))}
         </div>
