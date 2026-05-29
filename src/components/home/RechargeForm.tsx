@@ -63,6 +63,7 @@ const RechargeForm = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   const updateRechargeCount = (count: number) => {
     const newCount = Math.max(1, Math.min(4, count));
