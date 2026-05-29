@@ -9,25 +9,28 @@ import Refund from "./pages/Refund";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import Confirmation from "./pages/Confirmation";
+import { LanguageProvider } from "./i18n/LanguageContext";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/confirmation" element={<Confirmation />} />
-          <Route path="/mentions-legales" element={<Legal />} />
-          <Route path="/remboursement" element={<Refund />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <LanguageProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/confirmation" element={<Confirmation />} />
+            <Route path="/mentions-legales" element={<Legal />} />
+            <Route path="/remboursement" element={<Refund />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </LanguageProvider>
   </QueryClientProvider>
 );
 
