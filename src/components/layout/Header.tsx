@@ -21,7 +21,7 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="container flex h-20 items-center justify-between">
         <Link to="/" className="flex items-center gap-3 group">
-          <img src={logo} alt="Sécuriser Recharge" className="h-500 w-500 object-contain" />
+          <img src={logo} alt="Sécuriser Recharge" className="h-250 w-250 object-contain" />
           <div className="hidden sm:block">
             <span className="font-serif text-xl font-bold text-navy">Sécuriser</span>
             <span className="font-serif text-xl font-bold text-accent ml-1">Recharge</span>
