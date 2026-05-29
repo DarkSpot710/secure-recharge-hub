@@ -9,18 +9,14 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleLogin = async () => {
     setLoading(true);
-
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-
     if (error) {
       toast.error("Email ou mot de passe incorrect");
     } else {
       toast.success("Connexion réussie !");
     }
-
     setLoading(false);
   };
 
@@ -35,7 +31,7 @@ const AdminLogin = () => {
           <p className="text-gray-500 text-sm mt-1">Sécuriser Recharge</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <div className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
             <input
@@ -44,7 +40,6 @@ const AdminLogin = () => {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="admin@securiser-recharge.fr"
-              required
             />
           </div>
 
@@ -55,9 +50,9 @@ const AdminLogin = () => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleLogin()}
                 className="w-full border border-gray-300 rounded-lg px-4 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="••••••••"
-                required
               />
               <button
                 type="button"
@@ -70,13 +65,13 @@ const AdminLogin = () => {
           </div>
 
           <button
-            type="submit"
+            onClick={handleLogin}
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50"
           >
             {loading ? "Connexion..." : "Se connecter"}
           </button>
-        </form>
+        </div>
       </div>
     </div>
   );
