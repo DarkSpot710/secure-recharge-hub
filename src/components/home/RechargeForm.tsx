@@ -449,16 +449,6 @@ const handleSecure = async () => {
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 mt-8">
         <Button
-          variant="hero"
-          size="xl"
-          className="flex-1"
-          onClick={handleAuthenticate}
-          disabled={isSubmitting}
-        >
-          <Shield className="h-5 w-5" />
-          Authentifier la recharge
-        </Button>
-        <Button
           variant="accent"
           size="xl"
           className="flex-1"
