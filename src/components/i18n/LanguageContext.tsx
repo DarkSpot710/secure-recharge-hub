@@ -11,9 +11,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>("fr");
-
   const t = translations[language] as Translations;
-
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
       {children}
