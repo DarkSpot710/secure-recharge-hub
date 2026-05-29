@@ -20,11 +20,11 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/confirmation" element={<Confirmation />} />
           <Route path="/mentions-legales" element={<Legal />} />
           <Route path="/remboursement" element={<Refund />} />
           <Route path="*" element={<NotFound />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/confirmation" element={<Confirmation />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
