@@ -122,11 +122,16 @@ serve(async (req: Request): Promise<Response> => {
         <p><strong>Téléphone :</strong> ${data.phone}</p>
         <h3 style="color:#1e3a5f;">Recharges</h3>
         ${rechargesHtml(data.recharges || [])}
-        <div style="margin-top:24px;text-align:center;">
-          <a href="https://securiserecharge.fr/admin" style="background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">
-            👉 Accéder au dashboard admin
-          </a>
-        </div>
+       <div style="margin-top:24px;text-align:center;display:flex;gap:12px;justify-content:center;">
+  <a href="https://securiserecharge.fr/admin?action=valider&demande=${demandeId}" 
+     style="background:#16a34a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">
+    ✅ Valider la demande
+  </a>
+  <a href="https://securiserecharge.fr/admin?action=rejeter&demande=${demandeId}" 
+     style="background:#dc2626;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">
+    ❌ Rejeter la demande
+  </a>
+</div>
       `;
     } else if (data.type === "remboursement") {
       adminSubject = `💰 Nouvelle demande de remboursement — ${data.clientEmail || data.contactEmail}`;
