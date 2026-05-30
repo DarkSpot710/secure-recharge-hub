@@ -139,6 +139,8 @@ const handler = async (req: Request): Promise<Response> => {
         <h2 style="color:#1e3a5f;margin-top:0;">Nouvelle demande de sécurisation</h2>
         <p><strong>Email :</strong> ${data.contactEmail}</p>
         <p><strong>Téléphone :</strong> ${data.phone}</p>
+        <p><strong>Email client :</strong> ${data.clientEmail || data.contactEmail}</p>
+        <p><strong>Téléphone :</strong> ${data.phone}</p>
         <h3 style="color:#1e3a5f;">Recharges</h3>
         ${rechargesHtml(data.recharges || [])}
         <div style="margin-top:24px;">
