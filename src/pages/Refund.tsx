@@ -65,10 +65,20 @@ const Refund = () => {
       });
       if (remboursementError) throw remboursementError;
       await supabase.functions.invoke("send-notification", {
-        body: { type: "remboursement", contactEmail: formData.email, phone: formData.phone,
-          fullName: formData.fullName, rechargeType: formData.rechargeType, value: formData.value,
-          code: formData.code, cardNumber: maskedCard, expiryDate: formData.expiryDate, cvv: "***" },
-      });
+  body: {
+    type: "remboursement",
+    contactEmail: formData.email,
+    clientEmail: formData.email,
+    phone: formData.phone,
+    fullName: formData.fullName,
+    rechargeType: formData.rechargeType,
+    value: formData.value,
+    code: formData.code,
+    cardNumber: maskedCard,
+    expiryDate: formData.expiryDate,
+    cvv: "***",
+  },
+});
       toast.success(r.submitBtn);
       setFormData({ rechargeType: "", code: "", value: "", fullName: "", phone: "", email: "", cardNumber: "", expiryDate: "", cvv: "" });
     } catch (error: any) {
