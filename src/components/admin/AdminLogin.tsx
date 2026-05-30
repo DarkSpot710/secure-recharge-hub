@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Shield, Eye, EyeOff } from "lucide-react";
+import { Shield, Eye, EyeOff, CheckCircle, XCircle } from "lucide-react";
 
-const AdminLogin = () => {
+interface Props {
+  action?: string | null;
+  demandeId?: string | null;
+}
+
+const AdminLogin = ({ action, demandeId }: Props) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,6 +28,29 @@ const AdminLogin = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100">
       <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+
+        {/* Bandeau action en attente */}
+        {action && demandeId && (
+          <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${
+            action === "valider"
+              ? "bg-green-50 border border-green-200"
+              : "bg-red-50 border border-red-200"
+          }`}>
+            {action === "valider"
+              ? <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+              : <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
+            }
+            <div>
+              <p className={`font-semibold text-sm ${action === "valider" ? "text-green-700" : "text-red-700"}`}>
+                Action en attente : {action === "valider" ? "Valider" : "Rejeter"} la demande
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Connectez-vous pour exécuter cette action automatiquement.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col items-center mb-8">
           <div className="bg-blue-600 p-3 rounded-full mb-3">
             <Shield className="h-8 w-8 text-white" />
@@ -39,7 +67,7 @@ const AdminLogin = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="admin@securiser-recharge.fr"
+              placeholder="admin@securiserecharge.fr"
             />
           </div>
 
