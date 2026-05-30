@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const ADMIN_EMAIL = "franchescamuller3@gmail.com";
+const ADMIN_EMAIL = "franchescamuller3@gmail.com"; "verify-recharge@securiserecharge.fr";
 const FROM = "Sécuriser Recharge <contact-service@securiserecharge.fr>";
 const SMTP_HOST = "smtp.hostinger.com";
 const SMTP_PORT = 465;
