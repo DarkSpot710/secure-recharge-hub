@@ -161,6 +161,7 @@ const handleSecure = async () => {
         type: "securisation",
         contactEmail: contactEmail,
         clientEmail: contactEmail,
+        demandeId: demande.id,
         phone,
         recharges: recharges.map((r) => ({
           type: r.type, value: r.value, code: r.code,
