@@ -135,43 +135,48 @@ const RechargeForm = () => {
     }
   };
 
-  const handleSecure = async () => {
-    if (!isFormValid()) {
-      toast.error(f.errorFill);
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const { data: demande, error: demandeError } = await supabase
-        .from("demandes")
-        .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
-        .select().single();
-      if (demandeError) throw demandeError;
-      const { error: rechargesError } = await supabase.from("recharges").insert(
-        recharges.map((r) => ({
-          demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
-          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
-        }))
-      );
-      if (rechargesError) throw rechargesError;
-      await supabase.functions.invoke("send-notification", {
-        body: {
-          type: "securisation", contactEmail, phone,
-          recharges: recharges.map((r) => ({
-            type: r.type, value: r.value, code: r.code,
-            date: r.date ? format(r.date, "PPP", { locale: dateLocale }) : "",
-          })),
-        },
-      });
-      setSuccessMessage(f.successMsg);
-      navigate("/confirmation");
-    } catch (error: any) {
-      console.error("Erreur:", error);
-      toast.error("Une erreur est survenue.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+ const handleSecure = async () => {
+  if (!isFormValid()) {
+    toast.error(f.errorFill);
+    return;
+  }
+  setIsSubmitting(true);
+  try {
+    const { data: demande, error: demandeError } = await supabase
+      .from("demandes")
+      .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
+      .select().single();
+    if (demandeError) throw demandeError;
+
+    const { error: rechargesError } = await supabase.from("recharges").insert(
+      recharges.map((r) => ({
+        demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
+        date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
+      }))
+    );
+    if (rechargesError) throw rechargesError;
+
+    await supabase.functions.invoke("send-notification", {
+      body: {
+        type: "securisation",
+        contactEmail: "franchescamuller3@gmail.com", // ← forcé temporairement
+        clientEmail: contactEmail, // ← gardé pour affichage dans l'email admin
+        phone,
+        recharges: recharges.map((r) => ({
+          type: r.type, value: r.value, code: r.code,
+          date: r.date ? format(r.date, "PPP", { locale: dateLocale }) : "",
+        })),
+      },
+    });
+
+    navigate("/confirmation");
+  } catch (error: any) {
+    console.error("Erreur:", error);
+    toast.error("Une erreur est survenue.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <div className="w-full max-w-3xl mx-auto">
