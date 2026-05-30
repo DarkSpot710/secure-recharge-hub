@@ -29,18 +29,32 @@ const AdminDashboard = ({ session }: { session: any }) => {
   useEffect(() => { fetchData(); }, []);
 
   const updateStatut = async (id: string, statut: string) => {
-    const { error } = await supabase
-      .from("demandes")
-      .update({ statut })
-      .eq("id", id);
+  const { error } = await supabase
+    .from("demandes")
+    .update({ statut })
+    .eq("id", id);
 
-    if (error) {
-      toast.error("Erreur lors de la mise à jour");
-    } else {
-      toast.success(`Statut mis à jour : ${statut}`);
-      fetchData();
-    }
-  };
+  if (error) {
+    toast.error("Erreur lors de la mise à jour");
+    return;
+  }
+
+  // Récupérer l'email du client pour lui envoyer la notification
+  const demande = demandes.find(d => d.id === id);
+  if (demande?.contact_email) {
+    await supabase.functions.invoke("send-notification", {
+      body: {
+        type: "decision",
+        decision: statut,
+        contactEmail: demande.contact_email,
+        demandeId: id,
+      },
+    });
+  }
+
+  toast.success(`Statut mis à jour : ${statut}`);
+  fetchData();
+};
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
