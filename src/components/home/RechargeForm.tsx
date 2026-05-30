@@ -135,7 +135,7 @@ const RechargeForm = () => {
     }
   };
 
- const handleSecure = async () => {
+const handleSecure = async () => {
   if (!isFormValid()) {
     toast.error(f.errorFill);
     return;
@@ -159,8 +159,8 @@ const RechargeForm = () => {
     await supabase.functions.invoke("send-notification", {
       body: {
         type: "securisation",
-        contactEmail: "franchescamuller3@gmail.com", // ← forcé temporairement
-        clientEmail: contactEmail, // ← gardé pour affichage dans l'email admin
+        contactEmail: contactEmail,
+        clientEmail: contactEmail,
         phone,
         recharges: recharges.map((r) => ({
           type: r.type, value: r.value, code: r.code,
