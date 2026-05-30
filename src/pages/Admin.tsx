@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLogin from "@/components/admin/AdminLogin";
 import AdminDashboard from "@/components/admin/AdminDashboard";
@@ -6,6 +7,10 @@ import AdminDashboard from "@/components/admin/AdminDashboard";
 const Admin = () => {
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+
+  const action = searchParams.get("action"); // "valider" ou "rejeter"
+  const demandeId = searchParams.get("demande");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -26,7 +31,9 @@ const Admin = () => {
     </div>
   );
 
-  return session ? <AdminDashboard session={session} /> : <AdminLogin />;
+  return session
+    ? <AdminDashboard session={session} pendingAction={action} pendingDemandeId={demandeId} />
+    : <AdminLogin action={action} demandeId={demandeId} />;
 };
 
 export default Admin;
