@@ -1,5 +1,14 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+  "redirects": [
+    {
+      "source": "http://securiserecharge.fr/(.*)",
+      "destination": "https://www.securiserecharge.fr/$1",
+      "permanent": true
+    },
+    {
+      "source": "http://www.securiserecharge.fr/(.*)",
+      "destination": "https://www.securiserecharge.fr/$1",
+      "permanent": true
+    }
   ]
 }
