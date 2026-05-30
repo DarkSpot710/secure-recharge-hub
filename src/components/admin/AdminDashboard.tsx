@@ -3,30 +3,42 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { LogOut, Users, Clock, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
 
-const AdminDashboard = ({ session }: { session: any }) => {
+interface Props {
+  session: any;
+  pendingAction?: string | null;
+  pendingDemandeId?: string | null;
+}
+
+const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => {
   const [demandes, setDemandes] = useState<any[]>([]);
   const [recharges, setRecharges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [actionDone, setActionDone] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
-
     const { data: demandesData } = await supabase
       .from("demandes")
       .select("*")
       .order("created_at", { ascending: false });
-
     const { data: rechargesData } = await supabase
       .from("recharges")
       .select("*");
-
     setDemandes(demandesData || []);
     setRecharges(rechargesData || []);
     setLoading(false);
   };
 
   useEffect(() => { fetchData(); }, []);
+
+  // Exécuter l'action automatiquement après connexion
+  useEffect(() => {
+    if (!pendingAction || !pendingDemandeId || actionDone || loading) return;
+    const statut = pendingAction === "valider" ? "validee" : "rejetee";
+    updateStatut(pendingDemandeId, statut);
+    setActionDone(true);
+  }, [pendingAction, pendingDemandeId, loading, actionDone]);
 
   const updateStatut = async (id: string, statut: string) => {
   const { error } = await supabase
