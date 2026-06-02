@@ -14,7 +14,7 @@ const Footer = () => {
           {/* Logo & Description */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <img src={logo} alt="Sécuriser Recharge" className="h-12 w-12 object-contain rounded-lg bg-white/10 p-1" />
+             <img src={logo} alt="Sécuriser Recharge" width={48} height={48} className="h-12 w-12 object-contain rounded-lg bg-white/10 p-1" />
               <div>
                 <span className="font-serif text-lg font-bold text-primary-foreground">{t.header.brand1}</span>
                 <span className="font-serif text-lg font-bold text-sky-light ml-1">{t.header.brand2}</span>
@@ -75,11 +75,7 @@ const Footer = () => {
 
         {/* Trustpilot Badge */}
         <div className="flex justify-center mt-8">
-          <img
-            src={trustpilot}
-            alt="Trustpilot - TrustScore 4.7 | 268 avis"
-            className="h-16 md:h-20 object-contain"
-          />
+          <img src={trustpilot} alt="Trustpilot" width={200} height={80} className="h-16 md:h-20 object-contain" />
         </div>
 
         {/* Description paragraph */}
