@@ -7,10 +7,10 @@ import img3 from "@/assets/carousel/image3.jpg";
 import img4 from "@/assets/carousel/image4.jpg";
 
 const slides = [
-  { src: img2, alt: "Comment ça marche ?" },
-  { src: img3, alt: "Sécurisez votre recharge" },
-  { src: img4, alt: "Demandez votre remboursement" },
-  { src: img1, alt: "Recevez votre remboursement" },
+  { src: img1, alt: "Comment ça marche ?" },
+  { src: img2, alt: "Sécurisez votre recharge" },
+  { src: img3, alt: "Demandez votre remboursement" },
+  { src: img4, alt: "Recevez votre remboursement" },
 ];
 
 const ImageCarousel = () => {
@@ -36,12 +36,14 @@ const ImageCarousel = () => {
       onMouseLeave={() => setPaused(false)}
     >
       {/* Slides */}
-     <div className="relative w-full" style={{ height: "520px" }}>
+      <div className="relative w-full" style={{ height: "clamp(220px, 50vw, 520px)" }}>
         {slides.map((slide, i) => (
           <img
             key={i}
             src={slide.src}
             alt={slide.alt}
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
             className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 bg-white ${
               i === current ? "opacity-100 z-10" : "opacity-0 z-0"
             }`}
