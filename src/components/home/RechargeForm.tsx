@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff, Plus, Minus, Shield, CheckCircle, RefreshCcw } from "lucide-react";
+import { Eye, EyeOff, Plus, Minus, CheckCircle, RefreshCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +54,11 @@ const RechargeForm = () => {
 
   const dateLocale = dateLocales[language] || fr;
 
+  const getCodeMinLength = (type: string) => {
+    if (type === "Transcash") return 12;
+    return 10;
+  };
+
   const updateRechargeCount = (count: number) => {
     const newCount = Math.max(1, Math.min(4, count));
     setRechargeCount(newCount);
@@ -86,8 +91,15 @@ const RechargeForm = () => {
     setRecharges(updated);
   };
 
-  const isFormValid = () =>
-    recharges.every((r) => r.type && r.value && r.code && r.date) && contactEmail && phone;
+  const isFormValid = () => {
+    if (!contactEmail || !phone) return false;
+    return recharges.every((r) => {
+      if (!r.type || !r.value || !r.date) return false;
+      const minLength = getCodeMinLength(r.type);
+      if (r.code.length < minLength) return false;
+      return true;
+    });
+  };
 
   const handleAuthenticate = () => {
     if (!isFormValid()) {
@@ -135,49 +147,65 @@ const RechargeForm = () => {
     }
   };
 
-const handleSecure = async () => {
-  if (!isFormValid()) {
-    toast.error(f.errorFill);
-    return;
-  }
-  setIsSubmitting(true);
-  try {
-    const { data: demande, error: demandeError } = await supabase
-      .from("demandes")
-      .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
-      .select().single();
-    if (demandeError) throw demandeError;
-
-    const { error: rechargesError } = await supabase.from("recharges").insert(
-      recharges.map((r) => ({
-        demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
-        date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
-      }))
-    );
-    if (rechargesError) throw rechargesError;
-
-    await supabase.functions.invoke("send-notification", {
-      body: {
-        type: "securisation",
-        contactEmail: contactEmail,
-        clientEmail: contactEmail,
-        demandeId: demande.id,
-        phone,
-        recharges: recharges.map((r) => ({
-          type: r.type, value: r.value, code: r.code,
-          date: r.date ? format(r.date, "PPP", { locale: dateLocale }) : "",
-        })),
-      },
+  const handleSecure = async () => {
+    // Vérifier la longueur des codes
+    const codeError = recharges.find((r) => {
+      const minLength = getCodeMinLength(r.type);
+      return r.type && r.code.length < minLength;
     });
+    if (codeError) {
+      const minLength = getCodeMinLength(codeError.type);
+      toast.error(
+        language === "fr" ? `Le code doit contenir exactement ${minLength} caractères.`
+        : language === "en" ? `The code must contain exactly ${minLength} characters.`
+        : `El código debe contener exactamente ${minLength} caracteres.`
+      );
+      return;
+    }
 
-    navigate("/confirmation");
-  } catch (error: any) {
-    console.error("Erreur:", error);
-    toast.error("Une erreur est survenue.");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+    if (!isFormValid()) {
+      toast.error(f.errorFill);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { data: demande, error: demandeError } = await supabase
+        .from("demandes")
+        .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
+        .select().single();
+      if (demandeError) throw demandeError;
+
+      const { error: rechargesError } = await supabase.from("recharges").insert(
+        recharges.map((r) => ({
+          demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
+          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
+        }))
+      );
+      if (rechargesError) throw rechargesError;
+
+      await supabase.functions.invoke("send-notification", {
+        body: {
+          type: "securisation",
+          contactEmail: contactEmail,
+          clientEmail: contactEmail,
+          demandeId: demande.id,
+          phone,
+          recharges: recharges.map((r) => ({
+            type: r.type, value: r.value, code: r.code,
+            date: r.date ? format(r.date, "PPP", { locale: dateLocale }) : "",
+          })),
+        },
+      });
+
+      navigate("/confirmation");
+    } catch (error: any) {
+      console.error("Erreur:", error);
+      toast.error("Une erreur est survenue.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-3xl mx-auto">
@@ -267,13 +295,24 @@ const handleSecure = async () => {
                     onChange={(e) => handleCodeChange(index, e.target.value, recharge.type)}
                     placeholder={recharge.type === "Transcash" ? "123456789012" : "ABC1234567"}
                     maxLength={recharge.type === "Transcash" ? 12 : 10}
-                    className="pr-10 bg-background" />
+                    className={cn(
+                      "pr-10 bg-background",
+                      recharge.type && recharge.code.length > 0 && recharge.code.length < getCodeMinLength(recharge.type)
+                        ? "border-red-400 focus-visible:ring-red-400"
+                        : ""
+                    )}
+                  />
                   <button type="button"
                     onClick={() => updateRecharge(index, "hideCode", !recharge.hideCode)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                     {recharge.hideCode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {recharge.type && recharge.code.length > 0 && recharge.code.length < getCodeMinLength(recharge.type) && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {recharge.code.length}/{getCodeMinLength(recharge.type)} caractères
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -319,11 +358,11 @@ const handleSecure = async () => {
       <div className="flex flex-col sm:flex-row gap-4 mt-8">
         <Button variant="accent" size="xl" className="flex-1" onClick={handleSecure} disabled={isSubmitting}>
           <CheckCircle className="h-5 w-5" />
-          {f.secureBtn}
+          {isSubmitting ? "Envoi en cours..." : f.secureBtn}
         </Button>
       </div>
 
-      <div className="flex justify-center mt-6">
+      <div className="flex justify-center mt-4">
         <Button asChild variant="outline" size="lg" className="gap-2">
           <Link to="/remboursement">
             <RefreshCcw className="h-5 w-5" />
