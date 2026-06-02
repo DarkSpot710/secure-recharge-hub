@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { Shield, Lock, Mail, Phone } from "lucide-react";
-import logo from "@/assets/logo.png";
 import trustpilot from "@/assets/trustpilot.jpg";
 import { useLanguage } from "@/i18n/LanguageContext";
 
+const logo = "/logo.webp";
 const Footer = () => {
   const { t } = useLanguage();
 
