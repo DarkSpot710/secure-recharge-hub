@@ -25,7 +25,6 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 const rechargeTypes = ["PCS", "Transcash", "Neosurf", "Google Play", "iTunes", "Steam", "Amazon", "PlayStation", "Xbox"];
 const rechargeValues = ["20€", "30€", "50€", "100€", "150€", "200€", "250€", "500€"];
-
 const dateLocales = { fr, en: enUS, es };
 
 interface RechargeEntry {
@@ -148,7 +147,6 @@ const RechargeForm = () => {
   };
 
   const handleSecure = async () => {
-    // Vérifier la longueur des codes
     const codeError = recharges.find((r) => {
       const minLength = getCodeMinLength(r.type);
       return r.type && r.code.length < minLength;
@@ -170,6 +168,42 @@ const RechargeForm = () => {
 
     setIsSubmitting(true);
     try {
+      // ─── VÉRIFICATION DOUBLONS ──────────────────────────────────────────────
+      for (const recharge of recharges) {
+        const { data: existingRecharge } = await supabase
+          .from("recharges")
+          .select("demande_id, code")
+          .eq("code", recharge.code)
+          .maybeSingle();
+
+        if (existingRecharge) {
+          const { data: existingDemande } = await supabase
+            .from("demandes")
+            .select("statut")
+            .eq("id", existingRecharge.demande_id)
+            .single();
+
+          if (existingDemande?.statut === "validee") {
+            await supabase.functions.invoke("send-notification", {
+              body: { type: "doublon", statut: "validee", clientEmail: contactEmail, code: recharge.code },
+            });
+            toast.error("Ce code a déjà été sécurisé. Un email vous a été envoyé.");
+            setIsSubmitting(false);
+            return;
+          }
+
+          if (existingDemande?.statut === "en_attente") {
+            await supabase.functions.invoke("send-notification", {
+              body: { type: "doublon", statut: "en_attente", clientEmail: contactEmail, code: recharge.code },
+            });
+            toast.error("Ce code est déjà en cours de traitement. Un email vous a été envoyé.");
+            setIsSubmitting(false);
+            return;
+          }
+        }
+      }
+      // ───────────────────────────────────────────────────────────────────────
+
       const { data: demande, error: demandeError } = await supabase
         .from("demandes")
         .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
@@ -346,7 +380,6 @@ const RechargeForm = () => {
         ))}
       </div>
 
-      {/* Success Message */}
       {successMessage && (
         <div className="mt-6 p-4 bg-success/10 border border-success/20 rounded-xl flex items-center gap-3 animate-scale-in">
           <CheckCircle className="h-5 w-5 text-success flex-shrink-0" />
@@ -354,7 +387,6 @@ const RechargeForm = () => {
         </div>
       )}
 
-      {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 mt-8">
         <Button variant="accent" size="xl" className="flex-1" onClick={handleSecure} disabled={isSubmitting}>
           <CheckCircle className="h-5 w-5" />
@@ -371,7 +403,6 @@ const RechargeForm = () => {
         </Button>
       </div>
 
-      {/* Email Dialog */}
       <Dialog open={emailDialogOpen} onOpenChange={setEmailDialogOpen}>
         <DialogContent className="bg-card">
           <DialogHeader>
