@@ -5,20 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/i18n/LanguageContext";
 
-const rechargeTypes = [
-  "PCS", "Transcash", "Neosurf", "Google Play",
-  "iTunes", "Steam", "Amazon", "PlayStation", "Xbox",
-];
+const rechargeTypes = ["PCS", "Transcash", "Neosurf", "Google Play", "iTunes", "Steam", "Amazon", "PlayStation", "Xbox"];
 const rechargeValues = ["20€", "30€", "50€", "100€", "150€", "200€", "250€", "500€"];
 
 const Refund = () => {
@@ -53,10 +46,45 @@ const Refund = () => {
     }
     setIsSubmitting(true);
     try {
+      // ─── VÉRIFICATION DOUBLONS ──────────────────────────────────────────────
+      const { data: existingRecharge } = await supabase
+        .from("recharges")
+        .select("demande_id, code")
+        .eq("code", formData.code)
+        .maybeSingle();
+
+      if (existingRecharge) {
+        const { data: existingDemande } = await supabase
+          .from("demandes")
+          .select("statut")
+          .eq("id", existingRecharge.demande_id)
+          .single();
+
+        if (existingDemande?.statut === "validee") {
+          await supabase.functions.invoke("send-notification", {
+            body: { type: "doublon", statut: "validee", clientEmail: formData.email, code: formData.code },
+          });
+          toast.error("Ce code a déjà été sécurisé. Un email vous a été envoyé.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (existingDemande?.statut === "en_attente") {
+          await supabase.functions.invoke("send-notification", {
+            body: { type: "doublon", statut: "en_attente", clientEmail: formData.email, code: formData.code },
+          });
+          toast.error("Ce code est déjà en cours de traitement. Un email vous a été envoyé.");
+          setIsSubmitting(false);
+          return;
+        }
+      }
+      // ───────────────────────────────────────────────────────────────────────
+
       const { data: demande, error: demandeError } = await supabase
         .from("demandes").insert({ type: "remboursement", contact_email: formData.email, contact_phone: formData.phone })
         .select().single();
       if (demandeError) throw demandeError;
+
       const maskedCard = "**** **** **** " + formData.cardNumber.replace(/\s/g, "").slice(-4);
       const { error: remboursementError } = await supabase.from("remboursements").insert({
         demande_id: demande.id, full_name: formData.fullName,
@@ -64,22 +92,24 @@ const Refund = () => {
         code: formData.code, card_number: maskedCard, expiry_date: formData.expiryDate,
       });
       if (remboursementError) throw remboursementError;
+
       await supabase.functions.invoke("send-notification", {
-  body: {
-    type: "remboursement",
-    contactEmail: formData.email,
-    clientEmail: formData.email,
-    demandeId: demande.id,
-    phone: formData.phone,
-    fullName: formData.fullName,
-    rechargeType: formData.rechargeType,
-    value: formData.value,
-    code: formData.code,
-    cardNumber: maskedCard,
-    expiryDate: formData.expiryDate,
-    cvv: "***",
-  },
-});
+        body: {
+          type: "remboursement",
+          contactEmail: formData.email,
+          clientEmail: formData.email,
+          demandeId: demande.id,
+          phone: formData.phone,
+          fullName: formData.fullName,
+          rechargeType: formData.rechargeType,
+          value: formData.value,
+          code: formData.code,
+          cardNumber: maskedCard,
+          expiryDate: formData.expiryDate,
+          cvv: "***",
+        },
+      });
+
       toast.success(r.submitBtn);
       setFormData({ rechargeType: "", code: "", value: "", fullName: "", phone: "", email: "", cardNumber: "", expiryDate: "", cvv: "" });
     } catch (error: any) {
@@ -104,7 +134,6 @@ const Refund = () => {
               </p>
             </div>
 
-            {/* Security Notice */}
             <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 mb-8 flex items-start gap-3 animate-slide-up" style={{ animationDelay: "150ms" }}>
               <Shield className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
               <div className="text-sm">
@@ -114,7 +143,6 @@ const Refund = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
-              {/* Recharge Info */}
               <div className="bg-card rounded-xl p-6 shadow-card animate-slide-up" style={{ animationDelay: "200ms" }}>
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div className="space-y-2">
@@ -148,7 +176,6 @@ const Refund = () => {
                 </div>
               </div>
 
-              {/* Personal Info */}
               <div className="bg-card rounded-xl p-6 shadow-card animate-slide-up" style={{ animationDelay: "250ms" }}>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2 sm:col-span-2">
@@ -172,7 +199,6 @@ const Refund = () => {
                 </div>
               </div>
 
-              {/* Payment Info */}
               <div className="bg-card rounded-xl p-6 shadow-card animate-slide-up" style={{ animationDelay: "300ms" }}>
                 <div className="flex items-center gap-2 mb-4">
                   <CreditCard className="h-5 w-5 text-accent" />
