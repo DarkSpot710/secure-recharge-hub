@@ -232,20 +232,14 @@ const RechargeForm = () => {
         },
       });
 
-      navigate("/confirmation");
-    } catch (error: any) {
-  console.error("Erreur:", error);
-  if (error.message?.includes("recharges_code_unique") || error.code === "23505") {
-    toast.error("Ce code a déjà été enregistré dans notre système.");
-  } else {
-    toast.error("Une erreur est survenue.");
-  }
-} finally {
-  setIsSubmitting(false);
-}  
+    navigate("/confirmation");
     } catch (error: any) {
       console.error("Erreur:", error);
-      toast.error("Une erreur est survenue.");
+      if (error.message?.includes("recharges_code_unique") || error.code === "23505") {
+        toast.error("Ce code a déjà été enregistré dans notre système.");
+      } else {
+        toast.error("Une erreur est survenue.");
+      }
     } finally {
       setIsSubmitting(false);
     }
