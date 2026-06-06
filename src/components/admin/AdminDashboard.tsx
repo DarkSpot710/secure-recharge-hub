@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { LogOut, Users, Clock, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { LogOut, Users, Clock, CheckCircle, XCircle, ChevronDown, ChevronUp, Filter } from "lucide-react";
 
 interface Props {
   session: any;
@@ -15,6 +15,9 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [actionDone, setActionDone] = useState(false);
+  const [filtreStatut, setFiltreStatut] = useState<string>("tous");
+  const [rejectDialogId, setRejectDialogId] = useState<string | null>(null);
+  const [rejectNote, setRejectNote] = useState("");
 
   const fetchData = async () => {
     setLoading(true);
@@ -32,52 +35,65 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
 
   useEffect(() => { fetchData(); }, []);
 
-  // Exécuter l'action automatiquement après connexion
   useEffect(() => {
     if (!pendingAction || !pendingDemandeId || actionDone || loading) return;
     const statut = pendingAction === "valider" ? "validee" : "rejetee";
-    updateStatut(pendingDemandeId, statut);
+    if (statut === "rejetee") {
+      setRejectDialogId(pendingDemandeId);
+    } else {
+      updateStatut(pendingDemandeId, statut, "");
+    }
     setActionDone(true);
   }, [pendingAction, pendingDemandeId, loading, actionDone]);
 
-  const updateStatut = async (id: string, statut: string) => {
-  const { error } = await supabase
-    .from("demandes")
-    .update({ statut })
-    .eq("id", id);
+  const updateStatut = async (id: string, statut: string, note: string) => {
+    const { error } = await supabase
+      .from("demandes")
+      .update({ statut })
+      .eq("id", id);
 
-  if (error) {
-    toast.error("Erreur lors de la mise à jour");
-    return;
-  }
+    if (error) {
+      toast.error("Erreur lors de la mise à jour");
+      return;
+    }
 
-  // Récupérer l'email du client pour lui envoyer la notification
-  const demande = demandes.find(d => d.id === id);
-  if (demande?.contact_email) {
-    await supabase.functions.invoke("send-notification", {
-      body: {
-        type: "decision",
-        decision: statut,
-        contactEmail: demande.contact_email,
-        demandeId: id,
-      },
-    });
-  }
+    const demande = demandes.find(d => d.id === id);
+    if (demande?.contact_email) {
+      await supabase.functions.invoke("send-notification", {
+        body: {
+          type: "decision",
+          decision: statut,
+          contactEmail: demande.contact_email,
+          demandeId: id,
+          rejectNote: note,
+        },
+      });
+    }
 
-  toast.success(`Statut mis à jour : ${statut}`);
-  fetchData();
-};
+    toast.success(`Statut mis à jour : ${statut}`);
+    setRejectDialogId(null);
+    setRejectNote("");
+    fetchData();
+  };
+
+  const handleReject = (id: string) => {
+    setRejectDialogId(id);
+    setRejectNote("");
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     toast.success("Déconnecté");
   };
 
-  // Statistiques
   const total = demandes.length;
   const enAttente = demandes.filter(d => d.statut === "en_attente").length;
   const validees = demandes.filter(d => d.statut === "validee").length;
   const rejetees = demandes.filter(d => d.statut === "rejetee").length;
+
+  const demandesFiltrees = filtreStatut === "tous"
+    ? demandes
+    : demandes.filter(d => d.statut === filtreStatut);
 
   const statutBadge = (statut: string) => {
     const styles: Record<string, string> = {
@@ -118,12 +134,18 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
         {/* Statistiques */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: "Total demandes", value: total, icon: Users, color: "blue" },
-            { label: "En attente", value: enAttente, icon: Clock, color: "yellow" },
-            { label: "Validées", value: validees, icon: CheckCircle, color: "green" },
-            { label: "Rejetées", value: rejetees, icon: XCircle, color: "red" },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="bg-white rounded-xl shadow p-5 flex items-center gap-4">
+            { label: "Total demandes", value: total, icon: Users, color: "blue", filtre: "tous" },
+            { label: "En attente", value: enAttente, icon: Clock, color: "yellow", filtre: "en_attente" },
+            { label: "Validées", value: validees, icon: CheckCircle, color: "green", filtre: "validee" },
+            { label: "Rejetées", value: rejetees, icon: XCircle, color: "red", filtre: "rejetee" },
+          ].map(({ label, value, icon: Icon, color, filtre }) => (
+            <div
+              key={label}
+              onClick={() => setFiltreStatut(filtre)}
+              className={`bg-white rounded-xl shadow p-5 flex items-center gap-4 cursor-pointer transition-all hover:shadow-md ${
+                filtreStatut === filtre ? "ring-2 ring-blue-400" : ""
+              }`}
+            >
               <div className={`bg-${color}-100 p-3 rounded-full`}>
                 <Icon className={`h-5 w-5 text-${color}-600`} />
               </div>
@@ -137,21 +159,39 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
 
         {/* Liste des demandes */}
         <div className="bg-white rounded-xl shadow overflow-hidden">
-          <div className="px-6 py-4 border-b">
-            <h2 className="text-lg font-semibold text-gray-800">Toutes les demandes</h2>
+          <div className="px-6 py-4 border-b flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-800">
+              {filtreStatut === "tous" ? "Toutes les demandes" :
+               filtreStatut === "en_attente" ? "Demandes en attente" :
+               filtreStatut === "validee" ? "Demandes validées" : "Demandes rejetées"}
+              <span className="ml-2 text-sm font-normal text-gray-400">({demandesFiltrees.length})</span>
+            </h2>
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4 text-gray-400" />
+              <select
+                value={filtreStatut}
+                onChange={(e) => setFiltreStatut(e.target.value)}
+                className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="tous">Tous</option>
+                <option value="en_attente">En attente</option>
+                <option value="validee">Validées</option>
+                <option value="rejetee">Rejetées</option>
+              </select>
+            </div>
           </div>
 
           {loading ? (
             <div className="p-8 text-center text-gray-400">Chargement...</div>
-          ) : demandes.length === 0 ? (
-            <div className="p-8 text-center text-gray-400">Aucune demande pour l'instant</div>
+          ) : demandesFiltrees.length === 0 ? (
+            <div className="p-8 text-center text-gray-400">Aucune demande pour ce filtre</div>
           ) : (
             <div className="divide-y">
-              {demandes.map((demande) => (
+              {demandesFiltrees.map((demande) => (
                 <div key={demande.id} className="px-6 py-4">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-gray-800">{demande.contact_email}</span>
                         {statutBadge(demande.statut)}
                         <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs">
@@ -167,16 +207,16 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
                       {demande.statut === "en_attente" && (
                         <>
                           <button
-                            onClick={() => updateStatut(demande.id, "validee")}
+                            onClick={() => updateStatut(demande.id, "validee", "")}
                             className="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors"
                           >
-                            Valider
+                            ✅ Valider
                           </button>
                           <button
-                            onClick={() => updateStatut(demande.id, "rejetee")}
+                            onClick={() => handleReject(demande.id)}
                             className="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors"
                           >
-                            Rejeter
+                            ❌ Rejeter
                           </button>
                         </>
                       )}
@@ -218,6 +258,38 @@ const AdminDashboard = ({ session, pendingAction, pendingDemandeId }: Props) => 
           )}
         </div>
       </div>
+
+      {/* Dialog note de rejet */}
+      {rejectDialogId && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
+            <h3 className="text-lg font-bold text-gray-800 mb-2">❌ Rejeter la demande</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Ajoutez une note explicative qui sera envoyée au client par email.
+            </p>
+            <textarea
+              value={rejectNote}
+              onChange={(e) => setRejectNote(e.target.value)}
+              placeholder="Ex : Code invalide, recharge déjà utilisée, informations incorrectes..."
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none h-28"
+            />
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => { setRejectDialogId(null); setRejectNote(""); }}
+                className="flex-1 border border-gray-300 text-gray-600 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+              >
+                Annuler
+              </button>
+              <button
+                onClick={() => updateStatut(rejectDialogId, "rejetee", rejectNote)}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-lg text-sm font-medium transition-colors"
+              >
+                Confirmer le rejet
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
