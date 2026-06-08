@@ -46,39 +46,43 @@ const Refund = () => {
     }
     setIsSubmitting(true);
     try {
-      // ─── VÉRIFICATION DOUBLONS ──────────────────────────────────────────────
-      const { data: existingRecharge } = await supabase
-        .from("recharges")
-        .select("demande_id, code")
-        .eq("code", formData.code)
-        .maybeSingle();
+      
+      // ─── VÉRIFICATION DOUBLONS REMBOURSEMENT ───────────────────────────────────
+const { data: existingRecharge } = await supabase
+  .from("recharges")
+  .select("demande_id, code")
+  .eq("code", formData.code)
+  .maybeSingle();
 
-      if (existingRecharge) {
-        const { data: existingDemande } = await supabase
-          .from("demandes")
-          .select("statut")
-          .eq("id", existingRecharge.demande_id)
-          .single();
+if (existingRecharge) {
+  const { data: existingDemande } = await supabase
+    .from("demandes")
+    .select("statut, type")
+    .eq("id", existingRecharge.demande_id)
+    .single();
 
-        if (existingDemande?.statut === "validee") {
-          await supabase.functions.invoke("send-notification", {
-            body: { type: "doublon", statut: "validee", clientEmail: formData.email, code: formData.code },
-          });
-          toast.error("Ce code a déjà été sécurisé. Un email vous a été envoyé.");
-          setIsSubmitting(false);
-          return;
-        }
-
-        if (existingDemande?.statut === "en_attente") {
-          await supabase.functions.invoke("send-notification", {
-            body: { type: "doublon", statut: "en_attente", clientEmail: formData.email, code: formData.code },
-          });
-          toast.error("Ce code est déjà en cours de traitement. Un email vous a été envoyé.");
-          setIsSubmitting(false);
-          return;
-        }
-      }
-      // ───────────────────────────────────────────────────────────────────────
+  // Bloquer uniquement si c'est déjà un remboursement en cours ou validé
+  if (existingDemande?.type === "remboursement") {
+    if (existingDemande?.statut === "validee") {
+      await supabase.functions.invoke("send-notification", {
+        body: { type: "doublon", statut: "validee", clientEmail: formData.email, code: formData.code },
+      });
+      toast.error("Ce code a déjà été remboursé. Un email vous a été envoyé.");
+      setIsSubmitting(false);
+      return;
+    }
+    if (existingDemande?.statut === "en_attente") {
+      await supabase.functions.invoke("send-notification", {
+        body: { type: "doublon", statut: "en_attente", clientEmail: formData.email, code: formData.code },
+      });
+      toast.error("Une demande de remboursement est déjà en cours pour ce code. Un email vous a été envoyé.");
+      setIsSubmitting(false);
+      return;
+    }
+  }
+  // Si c'est une sécurisation validée → on laisse passer le remboursement
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
       const { data: demande, error: demandeError } = await supabase
         .from("demandes").insert({ type: "remboursement", contact_email: formData.email, contact_phone: formData.phone })
