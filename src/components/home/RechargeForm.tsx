@@ -115,18 +115,16 @@ const RechargeForm = () => {
     }
     setIsSubmitting(true);
     try {
-      const { data: demande, error: demandeError } = await supabase
-        .from("demandes")
-        .insert({ type: "authentication", contact_email: contactEmail, contact_phone: phone })
-        .select().single();
-      if (demandeError) throw demandeError;
-      const { error: rechargesError } = await supabase.from("recharges").insert(
-        recharges.map((r) => ({
-          demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
-          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
-        }))
-      );
-      if (rechargesError) throw rechargesError;
+      const { error: rpcError } = await supabase.rpc("create_demande_with_recharges", {
+        p_type: "authentication",
+        p_contact_email: contactEmail,
+        p_contact_phone: phone,
+        p_recharges: recharges.map((r) => ({
+          type_recharge: r.type, valeur: r.value, code: r.code,
+          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : null,
+        })),
+      });
+      if (rpcError) throw rpcError;
       await supabase.functions.invoke("send-notification", {
         body: {
           type: "authentication", contactEmail, phone, confirmationEmail: email,
@@ -210,26 +208,23 @@ const RechargeForm = () => {
       }
       // ───────────────────────────────────────────────────────────────────────
 
-      const { data: demande, error: demandeError } = await supabase
-        .from("demandes")
-        .insert({ type: "securisation", contact_email: contactEmail, contact_phone: phone })
-        .select().single();
-      if (demandeError) throw demandeError;
-
-      const { error: rechargesError } = await supabase.from("recharges").insert(
-        recharges.map((r) => ({
-          demande_id: demande.id, type_recharge: r.type, valeur: r.value, code: r.code,
-          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : "",
-        }))
-      );
-      if (rechargesError) throw rechargesError;
+      const { data: demandeId, error: rpcError } = await supabase.rpc("create_demande_with_recharges", {
+        p_type: "securisation",
+        p_contact_email: contactEmail,
+        p_contact_phone: phone,
+        p_recharges: recharges.map((r) => ({
+          type_recharge: r.type, valeur: r.value, code: r.code,
+          date_achat: r.date ? format(r.date, "yyyy-MM-dd") : null,
+        })),
+      });
+      if (rpcError) throw rpcError;
 
       await supabase.functions.invoke("send-notification", {
         body: {
           type: "securisation",
           contactEmail: contactEmail,
           clientEmail: contactEmail,
-          demandeId: demande.id,
+          demandeId: demandeId,
           phone,
           recharges: recharges.map((r) => ({
             type: r.type, value: r.value, code: r.code,
