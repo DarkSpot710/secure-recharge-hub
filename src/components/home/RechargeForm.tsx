@@ -140,7 +140,13 @@ const RechargeForm = () => {
       toast.success(f.successMsg);
     } catch (error: any) {
       console.error("Erreur:", error);
-      toast.error("Une erreur est survenue.");
+      if (error.code === "23514") {
+        toast.error("Le code saisi est incomplet ou ne respecte pas le format attendu.");
+      } else if (error.code === "23502") {
+        toast.error("Veuillez remplir tous les champs obligatoires.");
+      } else {
+        toast.error("Une erreur est survenue.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -237,6 +243,10 @@ const RechargeForm = () => {
       console.error("Erreur:", error);
       if (error.message?.includes("recharges_code_unique") || error.code === "23505") {
         toast.error("Ce code a déjà été enregistré dans notre système.");
+      } else if (error.code === "23514") {
+        toast.error("Le code saisi est incomplet ou ne respecte pas le format attendu.");
+      } else if (error.code === "23502") {
+        toast.error("Veuillez remplir tous les champs obligatoires.");
       } else {
         toast.error("Une erreur est survenue.");
       }
