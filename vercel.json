@@ -10,5 +10,11 @@
       "destination": "https://www.securiserecharge.fr/$1",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
